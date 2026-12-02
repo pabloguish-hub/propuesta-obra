@@ -111,6 +111,8 @@ class Productos(unittest.TestCase):
         # Los campos de presentación se limitan a las dimensiones principales.
         for m in self.f["medidas"].values():
             m["origen"] = "Patrón"
+        # Las fichas anteriores pueden conservar una ruta de control interno.
+        self.f["lamina"]["perspectiva"] = "01_analisis/solo_para_revision.png"
         plano = self.base / "04_plano/cal.pdf"
         emitir_plano(self.base, self.f, plano)
         with pymupdf.open(plano) as d:
