@@ -1,0 +1,14 @@
+.venv*/
+__pycache__/
+*.pyc
+config.local.yaml
+propuestas/
+entrada/
+privado/
+*.pdf
+*.pptx
+*.tif
+*.jpeg
+*.jpg
+*.png
+references/inventario_planos.csv

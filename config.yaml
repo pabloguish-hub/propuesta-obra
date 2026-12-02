@@ -1,0 +1,18 @@
+trabajo: ../trabajo_propuestas
+planos_referencia: null
+imagenes_prueba: null
+autor: Responsable de la propuesta
+cargo: ITO Estructural
+organizacion: PMO
+logo: null
+crs_faena: null
+zona_horaria: America/Santiago
+imagen:
+  calidad: alta
+  alternativas: 1
+  margen_px: 120
+  difuminado_px: 8
+  correlacion_minima: 0.80
+  desplazamiento_max_fraccion: 0.08
+  codex: codex
+plantilla: assets/plantilla_plano.json
