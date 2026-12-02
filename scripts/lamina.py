@@ -126,7 +126,12 @@ def emitir(base, f, rev):
             ("Proyección referencial", interno(base, datos["proyeccion"])),
         ]
         if datos.get("mapa"):
-            paneles.append(("Ubicación relativa", interno(base, datos["mapa"])))
+            paneles.append(
+                (
+                    datos.get("titulo_mapa", "Ubicación relativa"),
+                    interno(base, datos["mapa"]),
+                )
+            )
         if r.get("plano"):
             exigir(f, "4")
             pl = f["plano"]

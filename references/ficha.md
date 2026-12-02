@@ -28,3 +28,10 @@ En fotos[].perspectiva registra aristas.profundidad y aristas.frente como listas
 Define arranque_px, extremo_empalme_x_px, medidas_en_planta (claves de largo y ancho), signo_frente y signo_profundidad (+1 hacia su punto de fuga, −1 hacia la cámara). base_arranque_y_px y pasamano_arranque_y_px son referencias de posición en imagen en la vertical del arranque. No constituyen alturas levantadas. Ejecuta `perspectiva.py PROY F01`. Revisa fugas_px, residuos_angulares_grados y la guía sobre la foto. Calcula una máscara que incluya toda la geometría revisada y prepara el recorte. Conserva la versión previa si hay una corrección.
 
 Compara el horizonte con el piso. Si la cámara queda por debajo de la plataforma, el montaje debe mostrar el canto y la cara inferior. Registra medidas e hipótesis en la ficha y confirma la guía con el usuario. Para omitir por solicitud expresa el bloque de equipos, fija lamina.maquinaria a [] y lamina.mostrar_maquinaria a false.
+
+
+### Imagen de ubicación aportada por el usuario
+
+Copia la ortofoto marcada o la captura de Google Maps en 00_entrada. Comprueba en la imagen que el cuadro rojo y las referencias del entorno se distinguen a tamaño de lámina. Conserva los créditos de la fuente. Si la marca es ambigua, confirma el sector con el usuario. Para un GeoTIFF grande, trabaja con el recorte local y conserva la marca al preparar el PNG de presentación.
+
+En lamina.mapa guarda la ruta relativa al PNG o JPG de presentación, en lamina.titulo_mapa usa «Ubicación de la obra» y en lamina.ubicacion describe el sector señalado. Una imagen marcada basta para ubicar la intervención. Las coordenadas, el norte y la escala deben proceder de antecedentes comprobables. Si la imagen está pendiente, registra la decisión en la ficha y retoma la lámina al recibirla.

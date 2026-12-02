@@ -33,6 +33,8 @@ Habla en español de Chile. Trabaja con la carpeta de esta skill como raíz de s
 
 ## 3. Lámina Rev A
 
+Para ubicar la obra, admite una ortofoto o una captura de Google Maps marcada por el usuario con un cuadro rojo. Usa la imagen marcada en el panel de ubicación y conserva el contexto y los créditos visibles. El cuadro identifica el sector de intervención. Si el usuario anuncia que enviará la imagen después, registra la ubicación como pendiente. Lee references/ficha.md para incorporarla.
+
 Pregunta siempre qué maquinaria se necesitará. Propón cada equipo y su motivo según acceso, izaje, hormigonado, excavación y condiciones de operación. Registra la selección del usuario, incluso si confirma «ninguna». Si pide omitir la maquinaria, deja la lista vacía y omite el bloque de la lámina. Reserva los puntos de fuga, el horizonte y las guías de cámara para el control interno del montaje. En las láminas de Ingeniería muestra la proyección aprobada limpia y rotulada como IA. Define alcance, secuencia, estudios, permisos, riesgos y controles en la ficha. Usa lamina.py para PDF directo y PPTX A3 horizontal. Visualiza cada página del PDF renderizado y corrige solapes, texto pequeño o imágenes recortadas.
 
 ## 4. Plano y memoria
