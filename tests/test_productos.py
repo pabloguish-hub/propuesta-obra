@@ -1,0 +1,146 @@
+"""Pruebas de archivos y controles con datos sintéticos, sin servicios externos."""
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+from PIL import Image
+import pymupdf
+from pptx import Presentation
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from calibracion import ejemplo
+from comun import CARPETAS, exigir
+from imagenes import componer
+from lamina import emitir as emitir_lamina
+from memoria import calcular, emitir as emitir_memoria
+from plano import emitir as emitir_plano
+from medir import medir
+
+
+class Productos(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        for d in CARPETAS:
+            (self.base / d).mkdir()
+        self.f = ejemplo()
+        self.f["controles"] = dict.fromkeys(
+            ["1", "2", "3", "maquinaria", "4"], "confirmación de fixture"
+        )
+        self.f["estudios"] = ["Levantamiento pendiente"]
+        self.f["lamina"] = dict(
+            actual="00_entrada/test.png",
+            proyeccion="00_entrada/test.png",
+            ubicacion="Caso sintético",
+            maquinaria=["Equipo de muestra"],
+            secuencia=["Replanteo"],
+            controles_riesgo=["Segregar antes de trabajar"],
+        )
+        self.f["revisiones"] = [dict(rev="A", fecha="2026-01-01", detalle="Fixture")]
+
+    def test_medida_coplanaria(self):
+        cal = dict(
+            px=[[10, 10], [200, 20], [160, 170], [20, 150]],
+            xy_m=[[0, 0], [3, 0], [3, 2], [0, 2]],
+            origen="Patrón",
+            coplanar_confirmado=True,
+            tolerancia_m=0.001,
+        )
+        self.assertAlmostEqual(
+            medir(cal, {"lado": [[10, 10], [200, 20]]})["lado"]["valor"], 3
+        )
+        with self.assertRaises(ValueError):
+            medir(cal, {"fuera": [[10, 10], [450, 450]]})
+
+    def test_controles_directo(self):
+        f = {"modo": "directo", "controles": {}}
+        for punto in ["2", "3", "4"]:
+            exigir(f, punto)
+        for punto in ["1", "maquinaria"]:
+            with self.assertRaises(ValueError):
+                exigir(f, punto)
+
+    def test_edicion_fuera_de_mascara(self):
+        img = np.random.default_rng(8).integers(0, 256, (330, 400, 3), dtype=np.uint8)
+        out = self.base / "02_proyeccion"
+        orig = Image.fromarray(img)
+        orig.save(out / "recorte.png")
+        mask = np.zeros(img.shape[:2], dtype=np.uint8)
+        mask[110:160, 140:220] = 255
+        Image.fromarray(mask).save(out / "mascara.png")
+        edit = img.copy()
+        edit[mask > 0] = [100, 160, 20]
+        Image.fromarray(edit).save(out / "generada.png")
+        (out / "recorte.json").write_text(json.dumps([0, 0, 400, 330]))
+        componer(self.base, self.f, orig, out)
+        result = np.asarray(Image.open(out / "proyeccion.png"))[:330]
+        self.assertTrue(np.array_equal(result[mask == 0], img[mask == 0]))
+        self.assertFalse(np.array_equal(result[mask > 0], img[mask > 0]))
+
+    def test_memoria_viga(self):
+        datos = dict(
+            L_m=4,
+            tributario_m=2,
+            G_kPa=1,
+            Q_kPa=2,
+            gamma_G=1,
+            gamma_Q=1,
+            E_GPa=200,
+            I_m4=0.0001,
+        )
+        caso = dict(
+            modelo="viga_simple",
+            datos={
+                k: dict(valor=v, fuente="Prueba algebraica", estado="verificado")
+                for k, v in datos.items()
+            },
+        )
+        _, r = calcular(caso)
+        self.assertTrue(any("12.000 kN·m" in item for item in r))
+        caso["datos"]["L_m"]["estado"] = "pendiente"
+        self.assertIn("POR VERIFICAR", calcular(caso)[1][0])
+
+    def test_emision_pdf_pptx_y_memoria(self):
+        Image.new("RGB", (240, 320), "#849B9A").save(self.base / "00_entrada/test.png")
+
+        # Los campos de presentación se limitan a las dimensiones principales.
+        for m in self.f["medidas"].values():
+            m["origen"] = "Patrón"
+        plano = self.base / "04_plano/cal.pdf"
+        emitir_plano(self.base, self.f, plano)
+        with pymupdf.open(plano) as d:
+            self.assertAlmostEqual(d[0].rect.width * 25.4 / 72, 841, places=1)
+            self.assertGreater(len(d[0].get_drawings()), 10)
+        emitir_memoria(self.base, self.f)
+        self.assertTrue((self.base / "04_plano/memoria_criterios.pdf").exists())
+        for rev, n in (("A", 1), ("B", 1)):
+            if rev == "B":
+                self.f["revisiones"].append(
+                    dict(
+                        rev="B",
+                        fecha="2026-01-02",
+                        detalle="Plano incorporado",
+                        plano="04_plano/cal.pdf",
+                    )
+                )
+            emitir_lamina(self.base, self.f, rev)
+            pref = self.base / "03_lamina" / ("lamina_Rev_" + rev)
+            ppt = Presentation(pref.with_suffix(".pptx"))
+            self.assertEqual(len(ppt.slides), n)
+            self.assertAlmostEqual(ppt.slide_width.mm, 420, places=2)
+            self.assertAlmostEqual(ppt.slide_height.mm, 297, places=2)
+            with pymupdf.open(pref.with_suffix(".pdf")) as doc:
+                self.assertEqual(len(doc), n)
+                self.assertIn("Propuesta preliminar", doc[0].get_text())
+                self.assertAlmostEqual(doc[0].rect.width * 25.4 / 72, 420, places=1)
+            with self.assertRaises(ValueError):
+                emitir_lamina(self.base, self.f, rev)
+
+
+if __name__ == "__main__":
+    unittest.main()

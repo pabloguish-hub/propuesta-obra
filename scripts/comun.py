@@ -26,7 +26,10 @@ def config():
 
 def fecha():
     from zoneinfo import ZoneInfo
-    return datetime.now(ZoneInfo(config()["zona_horaria"])).isoformat(timespec="seconds")
+
+    return datetime.now(ZoneInfo(config()["zona_horaria"])).isoformat(
+        timespec="seconds"
+    )
 
 
 def ruta(valor):

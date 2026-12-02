@@ -7,7 +7,9 @@ MODULOS = "pymupdf PIL pillow_heif cv2 numpy rasterio pyproj yaml reportlab pptx
 
 
 def salida(*args):
-    p = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=30)
+    p = subprocess.run(
+        args, capture_output=True, text=True, errors="replace", timeout=30
+    )
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
@@ -21,7 +23,9 @@ def verificar():
             m = importlib.import_module(nombre)
             print(nombre, getattr(m, "__version__", "disponible"))
         except (ImportError, OSError) as error:
-            problemas.append(f"{nombre}: {error}. Ejecute python -m pip install -r requirements.txt")
+            problemas.append(
+                f"{nombre}: {error}. Ejecute python -m pip install -r requirements.txt"
+            )
     exe = shutil.which("codex")
     if not exe:
         problemas.append("Instale Codex CLI y ejecute codex login.")
@@ -32,7 +36,10 @@ def verificar():
         if rc or "chatgpt" not in sesion.lower():
             problemas.append("Inicie sesión con ChatGPT mediante codex login.")
         rc, funciones = salida(exe, "features", "list")
-        habilitada = any(l.split()[:1] == ["image_generation"] and l.split()[-1] == "true" for l in funciones.splitlines())
+        habilitada = any(
+            l.split()[:1] == ["image_generation"] and l.split()[-1] == "true"
+            for l in funciones.splitlines()
+        )
         print("image_generation:", "habilitada" if habilitada else "sin confirmar")
         if rc or not habilitada:
             problemas.append("Revise la versión y configuración de Codex CLI.")
