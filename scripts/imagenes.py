@@ -39,7 +39,6 @@ def analizar(base, ficha, foto, im):
         x,y = item.get("etiqueta",pol[0])
         trazo.rounded_rectangle((x,y,x+80,y+38),7,fill=color)
         trazo.text((x+8,y+3),item["id"],font=fuente(24),fill="white")
-        box = ImageDraw.Draw(Image.new("L",(1,1)))
         xs,ys = zip(*pol)
         clip = (max(0,min(xs)-60),max(0,min(ys)-60),min(im.width,max(xs)+60),min(im.height,max(ys)+60))
         im.crop(clip).save(out / f"{foto['id']}_{item['id']}_detalle.png")
@@ -171,4 +170,3 @@ if __name__ == "__main__":
             generar_cli(a.proyecto,f,foto,out)
         else:
             componer(a.proyecto,f,im,out)
-

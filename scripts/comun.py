@@ -66,4 +66,3 @@ def exigir(ficha, punto):
         return
     if not ficha.get("controles", {}).get(punto):
         raise ValueError(f"Se requiere confirmación del usuario en el control {punto}.")
-

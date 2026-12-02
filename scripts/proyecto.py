@@ -75,4 +75,3 @@ if __name__ == "__main__":
     p.set_defaults(run=confirmar)
     a = cli.parse_args()
     a.run(a)
-
