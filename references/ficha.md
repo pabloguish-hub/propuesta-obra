@@ -20,3 +20,11 @@ Para corrección de perspectiva, define en la foto calibracion_plano con px y xy
 Cuando falte ortofoto, puedes crear un croquis topológico: croquis.zonas contiene rect_px [x0,y0,x1,y1], etiqueta y color opcional; vinculos son pares de puntos. El lienzo es de 1120 × 410 px. Indica en croquis.orientacion qué se conoce del norte y escala. Ejecuta `croquis.py PROY` y usa el PNG en lamina.mapa.
 
 Las hojas del plano admiten detalles opcionales con titulo, caja_mm [x,y,ancho,alto] y texto o imagen (ruta relativa). Rotula como «sin escala» los detalles fotográficos. La salida proyeccion_detalle.png muestra el recorte editado con su rótulo, útil en la lámina.
+
+### Puntos de fuga y restitución de una plataforma
+
+En fotos[].perspectiva registra aristas.profundidad y aristas.frente como listas de segmentos [x1,y1,x2,y2] medidos sobre la foto orientada completa. Elige aristas físicamente paralelas en cada familia, a distintas alturas y separadas en la imagen. Excluye riostras oblicuas. El modelo presupone dos familias ortogonales, cámara de píxeles cuadrados y punto principal principal_px, por defecto en el centro. Comprueba que el marco de apoyo local esté orientado según las mismas direcciones.
+
+Define arranque_px, extremo_empalme_x_px, medidas_en_planta (claves de largo y ancho), signo_frente y signo_profundidad (+1 hacia su punto de fuga, −1 hacia la cámara). base_arranque_y_px y pasamano_arranque_y_px son referencias de posición en imagen en la vertical del arranque. No constituyen alturas levantadas. Ejecuta `perspectiva.py PROY F01`. Revisa fugas_px, residuos_angulares_grados y la guía sobre la foto. Calcula una máscara que incluya toda la geometría revisada y prepara el recorte. Conserva la versión previa si hay una corrección.
+
+Compara el horizonte con el piso. Si la cámara queda por debajo de la plataforma, el montaje debe mostrar el canto y la cara inferior. Registra medidas e hipótesis en la ficha y confirma la guía con el usuario. Para omitir por solicitud expresa el bloque de equipos, fija lamina.maquinaria a [] y lamina.mostrar_maquinaria a false.

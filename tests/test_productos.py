@@ -128,14 +128,24 @@ class Productos(unittest.TestCase):
                         plano="04_plano/cal.pdf",
                     )
                 )
+            if rev == "B":
+                self.f["lamina"]["maquinaria"] = []
+                self.f["lamina"]["mostrar_maquinaria"] = False
             emitir_lamina(self.base, self.f, rev)
             pref = self.base / "03_lamina" / ("lamina_Rev_" + rev)
             ppt = Presentation(pref.with_suffix(".pptx"))
+            textos = " ".join(
+                shape.text for shape in ppt.slides[0].shapes if shape.has_text_frame
+            )
+            self.assertEqual("Equipos y maquinaria" in textos, rev == "A")
             self.assertEqual(len(ppt.slides), n)
             self.assertAlmostEqual(ppt.slide_width.mm, 420, places=2)
             self.assertAlmostEqual(ppt.slide_height.mm, 297, places=2)
             with pymupdf.open(pref.with_suffix(".pdf")) as doc:
                 self.assertEqual(len(doc), n)
+                self.assertEqual(
+                    "Equipos y maquinaria" in doc[0].get_text(), rev == "A"
+                )
                 self.assertIn("Propuesta preliminar", doc[0].get_text())
                 self.assertAlmostEqual(doc[0].rect.width * 25.4 / 72, 420, places=1)
             with self.assertRaises(ValueError):

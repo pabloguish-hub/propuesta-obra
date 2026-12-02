@@ -96,7 +96,7 @@ def confirmar(args):
 
 def revisar(args):
     """Guardar instantánea antes de modificar una ficha entre emisiones."""
-    base = args.proyecto
+    base = args.proyecto.resolve()
     ficha = leer(base)
     directorio = base / "revisiones"
     directorio.mkdir(exist_ok=True)

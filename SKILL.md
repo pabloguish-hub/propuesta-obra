@@ -25,6 +25,7 @@ Habla en español de Chile. Trabaja con la carpeta de esta skill como raíz de s
 ## 2. Ficha y proyección
 
 - Define geometría, materiales, uniones, terminación y colores en la ficha. Documenta si el elemento se apoya en terreno o estructura existente. Dibuja la guía en perspectiva y la máscara en la foto orientada. Usa imagenes.py preparar. Respeta config.yaml → imagen.alternativas cuando el usuario no indique cuántas vistas alternativas quiere. Para ortofoto ejecuta ortofoto.py overlay; si se pide render cenital, registra el recorte como vista y sigue el mismo proceso fotográfico.
+- Para una plataforma fotografiada en perspectiva, identifica dos familias de aristas horizontales nítidas a distintas alturas y comprueba su paralelismo físico. Dibuja las referencias y prolongaciones hasta las fugas, incluso cuando queden fuera del cuadro. Usa perspectiva.py si son ejes ortogonales. Verifica contra el empalme local y contra el horizonte cuál cara del piso es visible. Si los ejes existentes tienen otra orientación, ajusta las familias antes de generar.
 - **Control 2**. Presenta ficha, guía y alternativas. Pregunta antes de generar.
 - En Codex invoca su herramienta de edición con el recorte real y guía, máscara si se admite y prompt.txt. En Claude Code ejecuta imagenes.py generar-cli. La edición debe salir de Codex. Ante falla detente e informa. Deja la salida en generada.png de la alternativa elegida. Usa una primera vista aprobada como referencia de las siguientes. Genera dos o tres alternativas cuando se pidan.
 - Ejecuta imagenes.py componer. Si falla el registro, revisa referencias y regenera. Examina proyección y antes/después en resolución suficiente. Comprueba continuidad, escala, color, luz, adiciones y oclusiones. La franja exterior identifica la imagen IA y conserva los píxeles del área fotográfica fuera de la máscara. Solo entrega imágenes rotuladas.
@@ -32,7 +33,7 @@ Habla en español de Chile. Trabaja con la carpeta de esta skill como raíz de s
 
 ## 3. Lámina Rev A
 
-Pregunta siempre qué maquinaria se necesitará. Propón cada equipo y su motivo según acceso, izaje, hormigonado, excavación y condiciones de operación. Registra la selección del usuario, incluso si confirma «ninguna». Define alcance, secuencia, estudios, permisos, riesgos y controles en la ficha. Usa lamina.py para PDF directo y PPTX A3 horizontal. Visualiza cada página del PDF renderizado y corrige solapes, texto pequeño o imágenes recortadas.
+Pregunta siempre qué maquinaria se necesitará. Propón cada equipo y su motivo según acceso, izaje, hormigonado, excavación y condiciones de operación. Registra la selección del usuario, incluso si confirma «ninguna». Si pide omitir la maquinaria, deja la lista vacía y omite el bloque de la lámina. Define alcance, secuencia, estudios, permisos, riesgos y controles en la ficha. Usa lamina.py para PDF directo y PPTX A3 horizontal. Visualiza cada página del PDF renderizado y corrige solapes, texto pequeño o imágenes recortadas.
 
 ## 4. Plano y memoria
 

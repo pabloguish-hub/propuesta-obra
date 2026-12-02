@@ -163,13 +163,10 @@ def emitir(base, f, rev):
             ("Ubicación", [datos["ubicacion"]]),
         ],
     )
-    columna(
-        112,
-        [
-            ("Equipos y maquinaria", datos["maquinaria"]),
-            ("Secuencia constructiva", datos["secuencia"]),
-        ],
-    )
+    ejecucion = [("Secuencia constructiva", datos["secuencia"])]
+    if datos.get("mostrar_maquinaria", True) and datos["maquinaria"]:
+        ejecucion.insert(0, ("Equipos y maquinaria", datos["maquinaria"]))
+    columna(112, ejecucion)
     columna(
         212,
         [
