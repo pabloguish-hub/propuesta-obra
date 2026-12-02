@@ -155,6 +155,8 @@ def emitir(base, f, rev):
                 f"Resumir el texto de la columna {secciones[0][0]}: excede el A3."
             )
 
+        return y
+
     columna(
         12,
         [
@@ -166,7 +168,15 @@ def emitir(base, f, rev):
     ejecucion = [("Secuencia constructiva", datos["secuencia"])]
     if datos.get("mostrar_maquinaria", True) and datos["maquinaria"]:
         ejecucion.insert(0, ("Equipos y maquinaria", datos["maquinaria"]))
-    columna(112, ejecucion)
+    pie = columna(112, ejecucion)
+    if datos.get("perspectiva"):
+        alto = 270 - pie - 10
+        if alto < 32:
+            raise ValueError(
+                "Resumir la secuencia para que se lea la comprobación de perspectiva."
+            )
+        l.texto(112, pie, 94, "Puntos de fuga", 13, VERDE, True)
+        l.imagen(112, pie + 8, 93, min(alto, 72), interno(base, datos["perspectiva"]))
     columna(
         212,
         [
