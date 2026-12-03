@@ -186,7 +186,7 @@ def marco(d, f, pl, h, numero):
     )
 
 
-def planta(d, L, W, k, civil):
+def planta(d, L, W, k, civil, grating="ARS-5"):
     """La geometría exterior se dibuja exactamente a escala. Los símbolos son convencionales."""
     w, h = L * k, W * k
     if not (145 <= w <= 300.1 and 85 <= h <= 205):
@@ -210,9 +210,9 @@ def planta(d, L, W, k, civil):
     d.rect(x, y, w, h, 0.6, TINTA, "#F2F1EB" if civil else BLANCO)
     if not civil:
         # Trama de parrilla en planta. La separación es gráfica.
-        for i in range(4, int(w), 4):
+        for i in range(10, int(w), 10):
             d.trazo([(x + i, y), (x + i, v)], 0.10, TENUE)
-        for j in range(9, int(h), 9):
+        for j in range(3, int(h), 3):
             d.trazo([(x, y + j), (u, y + j)], 0.1, TENUE)
         for s in (0.33, 0.67):
             d.rect(x + w * s - 1.3, y, 2.6, h, 0.24, GRIS, ACERO)
@@ -294,7 +294,11 @@ def planta(d, L, W, k, civil):
     else:
         d.rect(x + 19, y + h * 0.53, 83, 15, 0.16, GRIS, BLANCO)
         d.txt(
-            x + 23, y + h * 0.53 + 6, "P1   /   PISO DE PARRILLA", 3.3, "Helvetica-Bold"
+            x + 23,
+            y + h * 0.53 + 6,
+            f"P1   /   GRATING {grating}",
+            3.3,
+            "Helvetica-Bold",
         )
         d.txt(x + 23, y + h * 0.53 + 11.5, "Despiece por definir", 2.9)
     d.rotulo(
@@ -330,7 +334,7 @@ def planta(d, L, W, k, civil):
     return x, y, u, v
 
 
-def isometrica(d, L, W):
+def isometrica(d, L, W, riostras=False):
     # Alzado y apoyos simbólicos; la planta conserva la proporción largo/ancho.
     sx = 145 / (L + W)
 
@@ -369,13 +373,20 @@ def isometrica(d, L, W):
             TINTA,
             ACERO,
         )
+    if riostras:
+        for a, b in [
+            ((0.05, 0.93, 1), (0.95, 0.93, 40)),
+            ((0.95, 0.93, 1), (0.05, 0.93, 40)),
+            ((0.95, 0.07, 1), (0.95, 0.93, 40)),
+        ]:
+            seg((L * a[0], W * a[1], a[2]), (L * b[0], W * b[1], b[2]), 0.75, GRIS)
     cara(nivel(44), "#DFE6E4")
     for a, b in [(base[1], base[2]), (base[2], base[3])]:
         cara([(*a, 44), (*b, 44), (*b, 40), (*a, 40)], "#B5C2C1")
-    for n in range(1, 27):
-        seg((L * n / 27, 0, 44), (L * n / 27, W, 44), 0.13, GRIS)
-    for n in range(1, 9):
-        seg((0, W * n / 9, 44), (L, W * n / 9, 44), 0.13, GRIS)
+    for n in range(1, 10):
+        seg((L * n / 10, 0, 44), (L * n / 10, W, 44), 0.13, GRIS)
+    for n in range(1, 26):
+        seg((0, W * n / 26, 44), (L, W * n / 26, 44), 0.13, GRIS)
     for a, b in [(base[0], base[3]), (base[3], base[2]), (base[2], base[1])]:
         for z in (48, 56, 65):
             seg((*a, z), (*b, z), 0.5)
@@ -574,7 +585,9 @@ def emitir_hoja(c, base, f, h, numero, estilo):
         raise ValueError("Revisar la disciplina y la escala de la hoja de plataforma.")
     L, W = (m["valor"] for m in dimensiones)
     civil = h["disciplina"] == "civil"
-    x, y, u, v = planta(d, L, W, 1000 / h["escala_planta"], civil)
+    x, y, u, v = planta(
+        d, L, W, 1000 / h["escala_planta"], civil, pl.get("grating", "ARS-5")
+    )
     lateral(d, base, f, pl, h)
     if not civil:
         d.llamada(
@@ -585,7 +598,7 @@ def emitir_hoja(c, base, f, h, numero, estilo):
             ],
             "D1",
         )
-        isometrica(d, L, W)
+        isometrica(d, L, W, h.get("mostrar_riostras", False))
         corte_estructura(d)
         detalle_borde(d)
         d.encabezado(406, 404, 218, "IDENTIFICACIÓN DE ELEMENTOS")
@@ -645,9 +658,9 @@ def emitir_hoja(c, base, f, h, numero, estilo):
                     "Cuatro lados del rectángulo",
                 ),
                 (
-                    "Hormigón de radier",
+                    "Hormigón bruto de radier",
                     f"{L * W:.2f} × e m³".replace(".", ","),
-                    "e = espesor en metros, por definir",
+                    "e en metros. Descontar reservas para el volumen neto.",
                 ),
             ],
         )

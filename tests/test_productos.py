@@ -82,6 +82,42 @@ class Productos(unittest.TestCase):
                 self.assertTrue(hoja.get_images())
             self.assertIn("6,00 m²", pdf[1].get_text())
 
+    def test_cubicacion_ars5_y_detalles(self):
+        from metrado_plataforma import cantidades, editar_cubicacion
+        from zipfile import ZipFile
+        from xml.etree import ElementTree as ET
+
+        self.f["plano"].update(
+            historial=[],
+            hojas=[
+                dict(
+                    formato="detalles_plataforma",
+                    disciplina=disc,
+                    nombre=disc,
+                    bases=[],
+                    fuentes=[],
+                )
+                for disc in ("estructuras", "civil")
+            ],
+        )
+        _, partidas = cantidades(self.f)
+        self.assertEqual([p.valor for p in partidas if p.id == "G1"], [6, 198])
+        self.assertEqual(
+            next(p.valor for p in partidas if p.nombre.startswith("Total vigas")), 14
+        )
+        out = self.base / "04_plano"
+        editar_cubicacion(self.f, out / "metrado.xlsx")
+        with ZipFile(out / "metrado.xlsx") as z:
+            root = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+            ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            valor = root.find(".//s:c[@r='E7']/s:v", ns)
+            self.assertEqual(float(valor.text), 198)
+            self.assertIn("ISNUMBER", root.find(".//s:c[@r='E25']/s:f", ns).text)
+        emitir_plano(self.base, self.f, out / "detalle.pdf")
+        with pymupdf.open(out / "detalle.pdf") as pdf:
+            self.assertIn("ARS-5", pdf[0].get_text())
+            self.assertIn("NCh430:2026", pdf[1].get_text())
+
     def test_medida_coplanaria(self):
         cal = dict(
             px=[[10, 10], [200, 20], [160, 170], [20, 150]],

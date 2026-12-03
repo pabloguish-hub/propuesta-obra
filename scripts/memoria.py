@@ -116,7 +116,8 @@ def emitir(base, f):
 
     def agregar(s, estilo="BodyText"):
         flujo.append(Paragraph(escape(str(s)), estilos[estilo]))
-        flujo.append(Spacer(1, 2 * mm))
+        if estilo != "Heading2":
+            flujo.append(Spacer(1, 2 * mm))
 
     agregar("Memoria de criterios y supuestos", "Title")
     agregar(

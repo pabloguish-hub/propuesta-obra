@@ -44,3 +44,9 @@ El formato opcional `plataforma_radier` de `plano.hojas[]` dibuja un módulo rec
 - En civil, `fotos_interferencias` reúne hasta dos recortes observados en F01. Cada entrada lleva `archivo`, `id` y `nota`. Los vértices parten del encuentro con el elemento existente. El volumen se expresa en función del espesor hasta que exista un valor respaldado.
 - `plano.contexto` guarda `mapa` (ruta local opcional), `leyenda_mapa` y `pie_mapa`. `plano.historial` recoge emisiones con `rev`, `fecha` y `detalle`. La viñeta muestra las dos últimas.
 - La ventana de planta admite huellas de 145–300 mm de largo y 85–205 mm de ancho **en papel**. Usa dimensiones en metros y elige el denominador de escala para encajar las cotas. Para otra proporción, adapta el diseño de la hoja.
+
+### Detalles y cubicación del módulo rectangular
+
+El modelo detallado conserva P1 y R1 y añade una pareja de tensores en el frente B y una diagonal lateral en el costado 2. Si este esquema corresponde al encargo, activa `mostrar_riostras` en ES-01 y añade dos hojas `formato: detalles_plataforma` con `disciplina` estructuras o civil, `nombre`, `bases` (párrafos de metrado) y `fuentes` (pares de título y URL). Para otro sistema, adapta geometría, partidas y fórmulas en conjunto. Usa `plano.grating` con valor predeterminado ARS-5. Un cambio de modelo requiere la ficha correspondiente.
+
+Genera la cubicación editable con `python scripts/metrado_plataforma.py PROYECTO`. Completa en Excel los parámetros disponibles para obtener cantidades netas. El área instalada y la masa dimensionada de grating son distintas del número de paneles y la masa de compra. El detalle presenta alternativas de unión para revisión. Asocia cada dimensión de catálogo a la fila del modelo y cada criterio de cálculo a la edición contractual de la norma.
