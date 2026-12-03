@@ -7,7 +7,17 @@ from pathlib import Path
 from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 
-from comun import CARPETAS, config, exigir, fecha, guardar, leer, nota, ruta
+from comun import (
+    CARPETAS,
+    config,
+    exigir,
+    exigir_perfiles,
+    fecha,
+    guardar,
+    leer,
+    nota,
+    ruta,
+)
 
 register_heif_opener()
 
@@ -89,9 +99,31 @@ def confirmar(args):
         "4": ["1", "maquinaria"],
     }[args.punto]:
         exigir(ficha, previo)
+    if args.punto in ("1", "4"):
+        exigir_perfiles(ficha)
     ficha["controles"][args.punto] = dict(fecha=fecha(), respuesta=args.respuesta)
     guardar(base, ficha)
     nota(base, f"Control {args.punto} · {args.respuesta}")
+
+
+def perfiles(args):
+    ficha = leer(args.proyecto)
+    campos = ficha.setdefault("perfiles_estructura", {})
+    for rol in ("pilares", "bordes"):
+        designacion = getattr(args, rol).strip()
+        if not designacion:
+            raise ValueError("La designación debe contener la respuesta del usuario.")
+        # Un cambio de perfil invalida sus propiedades de catálogo.
+        if campos.get(rol, {}).get("designacion") != designacion:
+            campos[rol] = {
+                "designacion": designacion,
+                "origen": "Indicación del usuario",
+            }
+    guardar(args.proyecto, ficha)
+    nota(
+        args.proyecto,
+        f"Perfiles indicados por el usuario. Pilares {args.pilares}. Bordes {args.bordes}.",
+    )
 
 
 def revisar(args):
@@ -143,6 +175,11 @@ if __name__ == "__main__":
     p.add_argument("punto", choices=["1", "2", "3", "4", "maquinaria"])
     p.add_argument("respuesta")
     p.set_defaults(run=confirmar)
+    p = sub.add_parser("perfiles")
+    p.add_argument("proyecto", type=Path)
+    p.add_argument("--pilares", required=True)
+    p.add_argument("--bordes", required=True)
+    p.set_defaults(run=perfiles)
     p = sub.add_parser("revisar")
     p.add_argument("proyecto", type=Path)
     p.add_argument("--desde", required=True, choices=["1", "2", "3", "maquinaria", "4"])

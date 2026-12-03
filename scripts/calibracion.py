@@ -20,6 +20,10 @@ def ejemplo():
             "Validar formato y jerarquía gráfica con el ITO.",
             "Todas las dimensiones de este patrón son ficticias.",
         ],
+        perfiles_estructura={
+            rol: {"designacion": "Por definir · patrón gráfico"}
+            for rol in ("pilares", "bordes")
+        },
         medidas={
             k: dict(valor=v, unidad="m", origen=origen)
             for k, v in [

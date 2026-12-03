@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from comun import exigir_perfiles
 
 ARS5 = "https://proindar.cl/productos/pisos-industriales/grating"
 
@@ -17,6 +18,10 @@ class Partida:
 
 
 def cantidades(f):
+    exigir_perfiles(f)
+    perfiles = f["perfiles_estructura"]
+    borde = perfiles["bordes"]
+    pilar = perfiles["pilares"]
     p = next(el for el in f["elementos"] if el["id"] == "P1")
     largo, ancho = (f["medidas"][p[k]] for k in ("largo", "ancho"))
     if any(m["unidad"] != "m" or m["valor"] <= 0 for m in (largo, ancho)):
@@ -80,8 +85,8 @@ def cantidades(f):
         (
             "Masa lineal de vigas de borde",
             "kg/m",
-            None,
-            "Catálogo del perfil seleccionado por Ingeniería.",
+            borde.get("kg_m"),
+            borde["designacion"] + " · " + borde.get("fuente", "Catálogo pendiente"),
         ),
         (
             "Masa lineal de vigas interiores",
@@ -90,6 +95,15 @@ def cantidades(f):
             "Catálogo del perfil seleccionado por Ingeniería.",
         ),
     ]
+
+    inputs.append(
+        (
+            "Masa lineal de pilares",
+            "kg/m",
+            pilar.get("kg_m"),
+            pilar["designacion"] + " · " + pilar.get("fuente", "Catálogo pendiente"),
+        )
+    )
 
     # Las referencias varían con la fila de entrada, nunca con la presentación de resultados.
     def cell(n):
@@ -276,6 +290,25 @@ def cantidades(f):
             None,
         ),
         ("R1+F1", "Hormigón total neto", "m³", "Radier neto + fundaciones", None, None),
+    ]
+    i = next(i for i, r in enumerate(filas) if r[0] == "R1")
+    filas[i:i] = [
+        (
+            "V1",
+            "Masa de vigas de borde",
+            "kg",
+            borde["designacion"] + " · 2(L + W) × masa lineal",
+            con(f"{MB}>0", f"2*({L}+{W})*{MB}"),
+            2 * (l + w) * borde["kg_m"] if borde.get("kg_m") else None,
+        ),
+        (
+            "S1",
+            "Masa de pilares",
+            "kg",
+            pilar["designacion"] + " · 4H × masa lineal",
+            con(f"AND({H}>0,{cell(21)}>0)", f"4*{H}*{cell(21)}"),
+            None,
+        ),
     ]
     partidas = [Partida(*r) for r in filas]
     return inputs, partidas

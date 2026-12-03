@@ -112,11 +112,33 @@ class Productos(unittest.TestCase):
             ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
             valor = root.find(".//s:c[@r='E7']/s:v", ns)
             self.assertEqual(float(valor.text), 198)
-            self.assertIn("ISNUMBER", root.find(".//s:c[@r='E25']/s:f", ns).text)
+            self.assertIn("ISNUMBER", root.find(".//s:c[@r='E27']/s:f", ns).text)
         emitir_plano(self.base, self.f, out / "detalle.pdf")
         with pymupdf.open(out / "detalle.pdf") as pdf:
             self.assertIn("ARS-5", pdf[0].get_text())
             self.assertIn("NCh430:2026", pdf[1].get_text())
+
+    def test_perfiles_independientes(self):
+        from comun import exigir_perfiles
+        from metrado_plataforma import cantidades
+
+        self.f["perfiles_estructura"] = {"pilares": {"designacion": "Por definir"}}
+        with self.assertRaisesRegex(ValueError, "bordes"):
+            exigir_perfiles(self.f)
+        self.f["perfiles_estructura"]["bordes"] = {
+            "designacion": "Perfil de ensayo",
+            "kg_m": 20,
+        }
+        _, partidas = cantidades(self.f)
+        self.assertEqual(
+            next(p.valor for p in partidas if p.nombre == "Masa de vigas de borde"), 200
+        )
+        self.assertIsNone(
+            next(p.valor for p in partidas if p.nombre == "Masa de pilares")
+        )
+        self.assertIsNone(
+            next(p.valor for p in partidas if p.nombre == "Masa de vigas")
+        )
 
     def test_medida_coplanaria(self):
         cal = dict(

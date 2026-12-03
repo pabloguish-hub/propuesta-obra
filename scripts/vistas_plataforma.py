@@ -4,13 +4,12 @@ from math import hypot
 from PIL import Image
 from reportlab.lib.colors import HexColor
 from reportlab.lib.units import mm
-from reportlab.lib.utils import simpleSplit
 from comun import interno
 
 TINTA = "#20292E"
 GRIS = "#697477"
 TENUE = "#AEB7B7"
-COTA = "#A44B27"
+COTA = "#C54D28"
 ACERO = "#E3E9E8"
 BLANCO = "#FFFFFF"
 
@@ -51,14 +50,14 @@ class Hoja:
 
     def txt(self, x, y, t, alto=3.1, tipo="Helvetica", color=TINTA, centrar=False):
         self.c.saveState()
-        self.c.setFont(tipo, alto * mm)
         self.c.setFillColor(HexColor(color))
-        dib = self.c.drawCentredString if centrar else self.c.drawString
-        dib(x * mm, (self.alto - y) * mm, str(t))
+        self.c.rotulacion.escribir(
+            self.c, x * mm, (self.alto - y) * mm, t, alto * mm, centrar
+        )
         self.c.restoreState()
 
     def parrafo(self, x, y, w, texto, alto=3.0):
-        for s in simpleSplit(texto, "Helvetica", alto * mm, w * mm):
+        for s in self.c.rotulacion.lineas(texto, alto * mm, w * mm):
             self.txt(x, y, s, alto)
             y += alto * 1.5
         return y
@@ -78,7 +77,7 @@ class Hoja:
         self.c.setFillColor(HexColor(COTA))
         self.c.circle(x * mm, (self.alto - y) * mm, 0.7 * mm, stroke=0, fill=1)
         x, y = puntos[-1]
-        ancho = self.c.stringWidth(texto, "Helvetica", 3.0 * mm) / mm
+        ancho = self.c.rotulacion.ancho(texto, 3.0 * mm) / mm
         self.txt(x - ancho if alinear == "der" else x, y - 1.4, texto, 3)
 
     def cota(self, a, b, offset, etiqueta):
@@ -114,13 +113,12 @@ class Hoja:
         self.c.translate((ax + bx) * mm / 2, (self.alto - (ay + by) / 2) * mm)
         if abs(dy) > 0.9:
             self.c.rotate(90)
-        self.c.setFont("Helvetica", 3.5 * mm)
         self.c.setFillColor(HexColor(COTA))
-        self.c.drawCentredString(0, 1.4 * mm, str(etiqueta))
+        self.c.rotulacion.escribir(self.c, 0, 1.4 * mm, etiqueta, 3.5 * mm, True)
         self.c.restoreState()
 
     def rotulo(self, cx, y, titulo, escala):
-        ancho = self.c.stringWidth(titulo, "Helvetica-Oblique", 4.3 * mm) / mm
+        ancho = self.c.rotulacion.ancho(titulo, 4.3 * mm) / mm
         self.txt(cx, y, titulo, 4.3, "Helvetica-Oblique", centrar=True)
         self.trazo([(cx - ancho / 2 - 3, y + 1.8), (cx + ancho / 2 + 3, y + 1.8)], 0.38)
         self.txt(cx, y + 6.7, escala, 2.8, centrar=True)
@@ -155,6 +153,10 @@ def marco(d, f, pl, h, numero):
     for x in (245, 395, 674):
         d.trazo([(x, 543), (x, 583)], 0.28)
     d.txt(16, 548, "HISTORIAL DE EMISIONES", 2.8, "Helvetica-Bold")
+    d.trazo([(12, 550), (245, 550)], 0.16, GRIS)
+    d.trazo([(12, 557), (245, 557)], 0.16, GRIS)
+    for xx in (25, 56):
+        d.trazo([(xx, 550), (xx, 568)], 0.16, GRIS)
     for j, r in enumerate(pl["historial"][-2:]):
         yy = 554 + j * 7
         d.txt(17, yy, r["rev"], 3.2, "Helvetica-Bold")
@@ -186,7 +188,27 @@ def marco(d, f, pl, h, numero):
     )
 
 
-def planta(d, L, W, k, civil, grating="ARS-5"):
+def seccion_doble_te(d, x, y, ancho, alto, alma, ala):
+    """Sección sin radios de acuerdo con la convención esquemática de la vista."""
+    izq, der = (ancho - alma) / 2, (ancho + alma) / 2
+    puntos = [
+        (0, 0),
+        (ancho, 0),
+        (ancho, ala),
+        (der, ala),
+        (der, alto - ala),
+        (ancho, alto - ala),
+        (ancho, alto),
+        (0, alto),
+        (0, alto - ala),
+        (izq, alto - ala),
+        (izq, ala),
+        (0, ala),
+    ]
+    d.trazo([(x + a, y + b) for a, b in puntos], 0.30, TINTA, ACERO, cerrado=True)
+
+
+def planta(d, L, W, k, civil, grating, perfiles):
     """La geometría exterior se dibuja exactamente a escala. Los símbolos son convencionales."""
     w, h = L * k, W * k
     if not (145 <= w <= 300.1 and 85 <= h <= 205):
@@ -241,6 +263,12 @@ def planta(d, L, W, k, civil, grating="ARS-5"):
         b = y + h * yf
         if civil:
             d.rect(a - 4, b - 4, 8, 8, 0.28, GRIS, guion=[2, 1])
+        elif perfiles["pilares"].get("forma") == "doble_te":
+            p = perfiles["pilares"]
+            bw, hh, tw, tf = [
+                p[key] * k / 1000 for key in ("b_mm", "h_mm", "tw_mm", "tf_mm")
+            ]
+            seccion_doble_te(d, a - bw / 2, b - hh / 2, bw, hh, tw, tf)
         else:
             d.rect(a - 2.4, b - 2.4, 4.8, 4.8, 0.42, TINTA, "#AEBAB8")
     d.cota((x, v), (u, v), 15, str(round(L * 1000)).replace(".", ","))
@@ -261,7 +289,7 @@ def planta(d, L, W, k, civil, grating="ARS-5"):
             (x + w * 0.95 - 9, y + h * 0.07 + 9),
             (x + w * 0.95 - 43, y + h * 0.07 + 9),
         ],
-        "F1 / proyección" if civil else "S1 / pilar",
+        "F1 / proyección" if civil else "S1 / " + perfiles["pilares"]["designacion"],
     )
     if not civil:
         d.llamada(
@@ -399,7 +427,7 @@ def isometrica(d, L, W, riostras=False):
     d.rotulo(513, 238, "VISTA ISOMÉTRICA", "SIN ESCALA · DISPOSICIÓN CONCEPTUAL")
 
 
-def corte_estructura(d):
+def corte_estructura(d, perfiles):
     x = 69
     u = 291
     y = 405
@@ -424,7 +452,11 @@ def corte_estructura(d):
         [(u - 2, y - 24), (310, 377), (375, 377)], "B1  /  Baranda y rodapié", "der"
     )
     d.llamada([(263, y + 5), (309, 413), (375, 413)], "P1  /  Parrilla y viga", "der")
-    d.llamada([(u - 16, 448), (315, 438), (375, 438)], "S1  /  Apoyo propio", "der")
+    d.llamada(
+        [(u - 16, 448), (315, 438), (375, 438)],
+        "S1  /  " + perfiles["pilares"]["designacion"],
+        "der",
+    )
     d.llamada([(u - 16, s + 7), (314, 484), (375, 484)], "F1  /  Ver CV-02", "der")
     d.rotulo(
         202,
@@ -434,43 +466,41 @@ def corte_estructura(d):
     )
 
 
-def detalle_borde(d):
+def detalle_borde(d, perfil):
     x = 452
     y = 330
     d.rect(x, y, 101, 4, 0.45, TINTA, ACERO)
     for a in range(5, 98, 5):
         d.trazo([(x + a, y), (x + a + 1, y + 4)], 0.15, GRIS)
-    d.trazo(
-        [
-            (x + 60, y + 5),
-            (x + 80, y + 5),
-            (x + 80, y + 7),
-            (x + 72, y + 7),
-            (x + 72, y + 24),
-            (x + 80, y + 24),
-            (x + 80, y + 26),
-            (x + 60, y + 26),
-            (x + 60, y + 24),
-            (x + 68, y + 24),
-            (x + 68, y + 7),
-            (x + 60, y + 7),
-        ],
-        0.39,
-        TINTA,
-        ACERO,
-        cerrado=True,
-    )
+    if perfil.get("forma") == "doble_te":
+        escala = 21 / perfil["h_mm"]
+        ancho = perfil["b_mm"] * escala
+        seccion_doble_te(
+            d,
+            x + 70 - ancho / 2,
+            y + 5,
+            ancho,
+            21,
+            perfil["tw_mm"] * escala,
+            perfil["tf_mm"] * escala,
+        )
+    else:
+        seccion_doble_te(d, x + 60, y + 5, 20, 21, 4, 2)
     d.rect(x + 92, y - 40, 3.4, 40, 0.4, TINTA, ACERO)
     d.rect(x + 91, y - 9, 5.4, 9, 0.42, TINTA, "#B1BCBA")
     d.llamada([(x + 94, y - 30), (573, 294), (621, 294)], "Poste B1", "der")
     d.llamada([(x + 93, y - 6), (574, 316), (621, 316)], "Rodapié", "der")
     d.llamada([(x + 20, y + 1), (451, 314), (412, 314)], "Parrilla P1")
-    d.llamada([(x + 71, y + 20), (572, 353), (621, 353)], "Viga de borde", "der")
+    d.llamada(
+        [(x + 71, y + 20), (572, 353), (621, 353)],
+        "V1 / " + perfil["designacion"],
+        "der",
+    )
     d.rotulo(
         519,
         374,
         "D1  /  BORDE LIBRE Y PARRILLA",
-        "SIN ESCALA · PERFIL Y FIJACIONES POR DEFINIR",
+        "SIN ESCALA · VERIFICAR ASIENTO Y FIJACIONES",
     )
 
 
@@ -504,7 +534,7 @@ def detalle_civil(d):
 def tabla(d, x, y, anchos, titulos, filas):
     ancho = sum(anchos)
     alto = 8
-    d.rect(x, y, ancho, alto, 0.28, TINTA, "#EDF0EF")
+    d.rect(x, y, ancho, alto, 0.28, TINTA, BLANCO)
     for i, t in enumerate(titulos):
         d.txt(x + sum(anchos[:i]) + 2, y + 5.4, t, 2.9, "Helvetica-Bold")
     yy = y + alto
@@ -514,7 +544,7 @@ def tabla(d, x, y, anchos, titulos, filas):
                 "La cantidad de campos no coincide con las columnas de la tabla."
             )
         lineas = [
-            simpleSplit(str(t), "Helvetica", 3.1 * mm, (w - 4) * mm)
+            list(d.c.rotulacion.lineas(t, 3.1 * mm, (w - 4) * mm))
             for t, w in zip(fila, anchos)
         ]
         h = max(9, 4.3 * max(map(len, lineas)) + 4)
@@ -586,7 +616,13 @@ def emitir_hoja(c, base, f, h, numero, estilo):
     L, W = (m["valor"] for m in dimensiones)
     civil = h["disciplina"] == "civil"
     x, y, u, v = planta(
-        d, L, W, 1000 / h["escala_planta"], civil, pl.get("grating", "ARS-5")
+        d,
+        L,
+        W,
+        1000 / h["escala_planta"],
+        civil,
+        pl.get("grating", "ARS-5"),
+        f["perfiles_estructura"],
     )
     lateral(d, base, f, pl, h)
     if not civil:
@@ -599,8 +635,8 @@ def emitir_hoja(c, base, f, h, numero, estilo):
             "D1",
         )
         isometrica(d, L, W, h.get("mostrar_riostras", False))
-        corte_estructura(d)
-        detalle_borde(d)
+        corte_estructura(d, f["perfiles_estructura"])
+        detalle_borde(d, f["perfiles_estructura"]["bordes"])
         d.encabezado(406, 404, 218, "IDENTIFICACIÓN DE ELEMENTOS")
         tabla(
             d,

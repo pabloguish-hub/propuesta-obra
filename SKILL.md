@@ -20,7 +20,8 @@ Habla en español de Chile. Trabaja con la carpeta de esta skill como raíz de s
 2. Visualiza la foto completa y recortes de resolución nativa. Contrasta marcas de color con el pedido. Si hay dos candidatos, numéralos. Inspecciona materiales, perfiles y conexiones visibles, daños, corrosión, apoyos, equipos, redes, tránsito, drenaje, suelo, accesos y espacio para izaje. Distingue observaciones e hipótesis. Describe luz y sombras. Conserva los ID entre vistas.
 3. Para escalar una foto usa referencia coplanaria y corrección de perspectiva con medir.py cuando los puntos de control lo permitan. Declara qué dimensiones quedan indeterminadas. Una medida en otra profundidad no establece la escala global de la toma. Para ortofoto, verifica CRS y resolución y usa el overlay métrico como referencia.
 4. Registra el análisis y polígonos en la ficha. Ejecuta imagenes.py analizar por foto. Abre las anotaciones y los recortes, corrige contornos y actualiza el análisis.
-5. **Control 1**. Muestra foto anotada y origen de medidas. Confirma objetivo, emplazamiento y dimensiones antes de proponer la guía o generar.
+5. Para una plataforma, pregunta por separado «¿Qué perfil llevan los pilares?» y «¿Qué perfil llevan las vigas de borde?». Si corresponde reproducir un borde de la estructura existente, identifica el elemento análogo y confirma su perfil con el usuario. Registra las respuestas ya entregadas y pregunta solo por el rol que falte. Una designación es específica de la obra. Registra «por definir» si así lo indica el usuario. Aplica esta consulta también en modo directo y al retomar un plano anterior.
+6. **Control 1**. Muestra foto anotada y origen de medidas. Confirma objetivo, emplazamiento y dimensiones antes de proponer la guía o generar.
 
 ## 2. Ficha y proyección
 
@@ -43,6 +44,7 @@ Pregunta siempre qué maquinaria se necesitará. Propón cada equipo y su motivo
 - Desarrolla el predimensionamiento en la ficha: esquema resistente, acciones y combinación, capacidades, materiales, conexiones, placa y anclajes, fundaciones y deformación, según corresponda. Lee references/criterios.md. Registra fuente verificable y alcance de cada hipótesis. Datos pendientes permanecen como tales en plano y memoria. Nunca asumas suelo, zona sísmica, soporte o CRS en silencio.
 - Para una plataforma rectangular con radier, consulta el formato `plataforma_radier` en references/ficha.md. Coordina la planta con el corte y el detalle en cada disciplina. Usa la imagen de ubicación en ambas hojas cuando esté disponible.
 - Usa grating ARS-5 por defecto. Para plataformas con radier emite el detalle de parrilla, vigas, tensores, diagonales, uniones, hormigonado y cubicación por partidas. Vincula las normas con las verificaciones y declara las variables pendientes. Lee references/ficha.md para los formatos y metrado.
+- Reproduce el estilo gráfico y la tipografía del plano de referencia seleccionado. Si el PDF solo conserva los trazos de las letras, compara palabras completas y calibra familia local, proporción e inclinación. Usa la misma rotulación para notas, cortes, tablas, cotas y viñeta.
 - Modela geometría, cotas, cortes, ejes, detalles y estudios previos. Incluye tabla de pendientes, calidades y notas aplicables. Emite PDF vectorial a escala con plano.py y memoria con memoria.py. Renderiza y revisa cada página, escala física, viñeta y legibilidad. La viñeta siempre indica «PRELIMINAR – EMITIDO PARA REVISIÓN DE INGENIERÍA – NO APTO PARA CONSTRUCCIÓN». Todo cálculo está sujeto a validación de Ingeniería.
 
 ## 5. Cierre con lámina Rev B

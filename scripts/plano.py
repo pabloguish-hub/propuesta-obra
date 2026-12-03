@@ -7,10 +7,10 @@ from pathlib import Path
 import pymupdf
 from PIL import Image
 from reportlab.lib.units import mm
-from reportlab.lib.utils import simpleSplit
+from rotulacion import Rotulacion
 from reportlab.pdfgen.canvas import Canvas
 
-from comun import config, exigir, interno, leer, ruta
+from comun import config, exigir, interno, leer, ruta, exigir_perfiles
 
 
 class Papel:
@@ -26,11 +26,10 @@ class Papel:
         self.c.rect(x * mm, y * mm, w * mm, h * mm)
 
     def txt(self, x, y, texto, alto=3, negrita=False):
-        self.c.setFont(self.e["fuente_titulo" if negrita else "fuente"], alto * mm)
-        self.c.drawString(x * mm, y * mm, str(texto))
+        self.c.rotulacion.escribir(self.c, x * mm, y * mm, texto, alto * mm)
 
     def parrafo(self, x, y, texto, ancho, alto=3):
-        for linea in simpleSplit(str(texto), self.e["fuente"], alto * mm, ancho * mm):
+        for linea in self.c.rotulacion.lineas(texto, alto * mm, ancho * mm):
             self.txt(x, y, linea, alto)
             y -= alto * 1.45
         return y - 2
@@ -202,12 +201,30 @@ def notas(p, f, pl, x, y, ancho):
 
 def emitir(base, f, destino, calibracion=False):
     if not calibracion:
+        exigir_perfiles(f)
         for clave in ("1", "4"):
             exigir(f, clave)
     e = json.loads(ruta(config()["plantilla"]).read_text("utf-8"))
     w, h = e["hoja_mm"]
     pl = f["plano"]
     c = Canvas(str(destino), pagesize=(w * mm, h * mm), pageCompression=1)
+    base_rotulacion = e.get("rotulacion")
+    if base_rotulacion is None:
+        from reportlab.pdfbase import pdfmetrics
+
+        if e.get("fuente") in pdfmetrics.standardFonts:
+            base_rotulacion = {
+                "fuente_pdf": e["fuente"],
+                "ancho": 1,
+                "inclinacion_grados": 0,
+            }
+        else:
+            base_rotulacion = {
+                "archivo": e["fuente"],
+                "ancho": 1,
+                "inclinacion_grados": 0,
+            }
+    c.rotulacion = Rotulacion({**base_rotulacion, **config().get("rotulacion", {})})
     c.setTitle(f["titulo"])
     for i, hoja in enumerate(pl["hojas"], 1):
         if hoja.get("formato") == "detalles_plataforma":

@@ -68,3 +68,5 @@ Cada propuesta vive en `propuestas/AAAA-MM-DD_nombre-corto/`. La ficha recopila 
 ## Alcance técnico
 
 La biblioteca dibuja los elementos paramétricos indicados en la ficha. El agente debe seleccionar vistas y definir geometría, cargas, combinaciones y verificaciones aplicables. Los modelos simples de memoria cubren acciones y solicitaciones bajo hipótesis explícitas. Ingeniería verifica la resistencia, estabilidad, interacción con lo existente y constructibilidad. El módulo de ortofoto opera sobre un recorte local con CRS proyectado en metros. La edición de imagen requiere conexión y disponibilidad de la cuenta de ChatGPT.
+
+Para reproducir la rotulación de la plantilla A1, el equipo emisor debe disponer de la fuente CAD Simplex IV25 o de la fuente de la referencia que se configure en `rotulacion.archivo`. Los ajustes locales de proporción e inclinación se describen en [estilo de planos](references/estilo-planos.md).

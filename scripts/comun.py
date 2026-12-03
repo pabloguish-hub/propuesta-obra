@@ -69,3 +69,22 @@ def exigir(ficha, punto):
         return
     if not ficha.get("controles", {}).get(punto):
         raise ValueError(f"Se requiere confirmación del usuario en el control {punto}.")
+
+
+def exigir_perfiles(ficha):
+    elementos = ficha.get("elementos", [])
+    if any(el.get("tipo") == "plataforma" for el in elementos) or ficha.get(
+        "perfiles_estructura"
+    ):
+        perfiles = ficha.get("perfiles_estructura", {})
+        faltan = [
+            rol
+            for rol in ("pilares", "bordes")
+            if not perfiles.get(rol, {}).get("designacion", "").strip()
+        ]
+        if faltan:
+            raise ValueError(
+                "Preguntar al usuario por los perfiles de "
+                + ", ".join(faltan)
+                + ". Registrar su respuesta, incluso si quedan por definir."
+            )

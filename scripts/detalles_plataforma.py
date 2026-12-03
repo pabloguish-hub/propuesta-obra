@@ -2,7 +2,17 @@
 
 from metrado_plataforma import cantidades
 from reportlab.lib.units import mm
-from vistas_plataforma import ACERO, BLANCO, COTA, GRIS, TINTA, Hoja, marco, tabla
+from vistas_plataforma import (
+    ACERO,
+    BLANCO,
+    COTA,
+    GRIS,
+    TINTA,
+    Hoja,
+    marco,
+    tabla,
+    seccion_doble_te,
+)
 
 
 def punto(d, x, y, r=1.5):
@@ -64,9 +74,16 @@ def grating(d):
     )
 
 
-def vigas(d):
+def vigas(d, perfil):
     d.encabezado(331, 51, 292, "N1  /  VIGA SECUNDARIA A VIGA DE BORDE")
-    perfil_i(d, 385, 91, 48, 75)
+    if perfil.get("forma") == "doble_te":
+        k = 75 / perfil["h_mm"]
+        ancho = perfil["b_mm"] * k
+        seccion_doble_te(
+            d, 409 - ancho / 2, 91, ancho, 75, perfil["tw_mm"] * k, perfil["tf_mm"] * k
+        )
+    else:
+        perfil_i(d, 385, 91, 48, 75)
     d.rect(410, 110, 121, 32, 0.55, TINTA, ACERO)
     d.rect(429, 106, 102, 4, 0.55, TINTA, ACERO)
     d.rect(429, 142, 102, 4, 0.55, TINTA, ACERO)
@@ -74,7 +91,7 @@ def vigas(d):
     for y in (119, 132):
         punto(d, 436, y, 2.4)
     d.trazo([(413, 113), (413, 138)], 1.2, COTA)
-    d.llamada([(405, 95), (389, 74), (345, 74)], "V1 / viga de borde")
+    d.llamada([(405, 95), (389, 74), (345, 74)], "V1 / " + perfil["designacion"])
     d.llamada([(493, 106), (516, 87), (603, 87)], "V2 / viga interior", "der")
     d.llamada([(436, 132), (476, 161), (603, 161)], "Pernos de unión simbólicos", "der")
     d.llamada([(415, 135), (386, 182), (340, 182)], "Placa de alma soldada a V1")
@@ -312,11 +329,13 @@ def emitir_detalles(c, base, f, h, n, estilo):
     marco(d, f, f["plano"], h, n)
     steel = h["disciplina"] == "estructuras"
     for vista in (
-        (grating, vigas, riostras, cartela)
+        (grating, riostras, cartela)
         if steel
         else (corte_radier, pedestal, secuencia, junta)
     ):
         vista(d)
+    if steel:
+        vigas(d, f["perfiles_estructura"]["bordes"])
     d.trazo([(321, 44), (321, 512)], 0.22, GRIS)
     d.trazo([(23, 265), (624, 265)], 0.22, GRIS)
     d.txt(

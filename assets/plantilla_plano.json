@@ -1,7 +1,20 @@
 {
-  "hoja_mm": [841, 594], "margen_mm": 12, "vineta_mm": 38, "ancho_notas_mm": 167,
-  "fuente": "Helvetica", "fuente_titulo": "Helvetica-Bold",
-  "linea_fina_mm": 0.18, "linea_media_mm": 0.35, "linea_corte_mm": 0.60,
+  "hoja_mm": [
+    841,
+    594
+  ],
+  "margen_mm": 12,
+  "vineta_mm": 38,
+  "ancho_notas_mm": 167,
+  "linea_fina_mm": 0.18,
+  "linea_media_mm": 0.35,
+  "linea_corte_mm": 0.6,
   "estado": "PRELIMINAR – EMITIDO PARA REVISIÓN DE INGENIERÍA – NO APTO PARA CONSTRUCCIÓN",
-  "cotas": "Cotas referenciales – verificar en terreno"
+  "cotas": "Cotas referenciales – verificar en terreno",
+  "rotulacion": {
+    "archivo": "simplex_IV25.ttf",
+    "ancho": 0.69,
+    "inclinacion_grados": 10,
+    "espacio_adicional_em": 0.11
+  }
 }
