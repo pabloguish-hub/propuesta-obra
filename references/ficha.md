@@ -35,3 +35,12 @@ Compara el horizonte con el piso. Si la cámara queda por debajo de la plataform
 Copia la ortofoto marcada o la captura de Google Maps en 00_entrada. Comprueba en la imagen que el cuadro rojo y las referencias del entorno se distinguen a tamaño de lámina. Conserva los créditos de la fuente. Si la marca es ambigua, confirma el sector con el usuario. Para un GeoTIFF grande, trabaja con el recorte local y conserva la marca al preparar el PNG de presentación.
 
 En lamina.mapa guarda la ruta relativa al PNG o JPG de presentación, en lamina.titulo_mapa usa «Ubicación de la obra» y en lamina.ubicacion describe el sector señalado. Una imagen marcada basta para ubicar la intervención. Las coordenadas, el norte y la escala deben proceder de antecedentes comprobables. Si la imagen está pendiente, registra la decisión en la ficha y retoma la lámina al recibirla.
+
+### Hojas coordinadas de plataforma y radier
+
+El formato opcional `plataforma_radier` de `plano.hojas[]` dibuja un módulo rectangular junto a E01 con piso P1, radier R1, baranda B1 en tres lados, cuatro apoyos S1, fundaciones propias F1 y dos vigas interiores. Úsalo cuando la disposición represente el proyecto. Adapta las vistas para otro sistema resistente. La planta se imprime a escala. Los cortes, el isométrico y el detalle son esquemas. Indica en las notas el origen de las dimensiones y qué partes de la disposición son conceptuales.
+
+- Cada hoja lleva `nombre`, `formato`, `disciplina` (estructuras o civil), `elemento` (P1 o R1), `escala_planta` (denominador), `notas_disciplina` (textos), `verificaciones` (filas de referencia y verificación) y `partidas`. En estructuras, cada partida contiene identificador, elemento y criterio. En civil contiene referencia y alcance.
+- En civil, `fotos_interferencias` reúne hasta dos recortes observados en F01. Cada entrada lleva `archivo`, `id` y `nota`. Los vértices parten del encuentro con el elemento existente. El volumen se expresa en función del espesor hasta que exista un valor respaldado.
+- `plano.contexto` guarda `mapa` (ruta local opcional), `leyenda_mapa` y `pie_mapa`. `plano.historial` recoge emisiones con `rev`, `fecha` y `detalle`. La viñeta muestra las dos últimas.
+- La ventana de planta admite huellas de 145–300 mm de largo y 85–205 mm de ancho **en papel**. Usa dimensiones en metros y elige el denominador de escala para encajar las cotas. Para otra proporción, adapta el diseño de la hoja.

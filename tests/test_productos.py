@@ -43,6 +43,45 @@ class Productos(unittest.TestCase):
         )
         self.f["revisiones"] = [dict(rev="A", fecha="2026-01-01", detalle="Fixture")]
 
+    def test_plataforma_y_radier_a_escala(self):
+        imagen = "00_entrada/test.png"
+        Image.new("RGB", (120, 80), "#859599").save(self.base / imagen)
+        pl = self.f["plano"]
+        pl["contexto"] = {"mapa": imagen, "pie_mapa": "Sector de prueba"}
+        pl["historial"] = [dict(rev="A", fecha="2026-01-01", detalle="Ensayo")]
+        pl["hojas"] = []
+        for disc, el in [("estructuras", "P1"), ("civil", "R1")]:
+            pl["hojas"].append(
+                dict(
+                    nombre=disc,
+                    formato="plataforma_radier",
+                    disciplina=disc,
+                    elemento=el,
+                    escala_planta=10,
+                    notas_disciplina=["Huella ficticia."],
+                    verificaciones=[["S1", "Verificar"]],
+                    partidas=[],
+                    fotos_interferencias=[],
+                )
+            )
+        destino = self.base / "04_plano" / "ensayo.pdf"
+        emitir_plano(self.base, self.f, destino)
+        with pymupdf.open(destino) as pdf:
+            self.assertEqual(len(pdf), 2)
+            for hoja, rotulo in zip(pdf, ["VISTA ISOMÉTRICA", "CUBICACIÓN GEOMÉTRICA"]):
+                self.assertAlmostEqual(hoja.rect.width * 25.4 / 72, 841, places=2)
+                self.assertIn(rotulo, hoja.get_text())
+                self.assertIn("ESCALA 1:10", hoja.get_text())
+                self.assertTrue(
+                    any(
+                        abs(d["rect"].width * 25.4 / 72 - 300) < 0.01
+                        and abs(d["rect"].height * 25.4 / 72 - 200) < 0.01
+                        for d in hoja.get_drawings()
+                    )
+                )
+                self.assertTrue(hoja.get_images())
+            self.assertIn("6,00 m²", pdf[1].get_text())
+
     def test_medida_coplanaria(self):
         cal = dict(
             px=[[10, 10], [200, 20], [160, 170], [20, 150]],

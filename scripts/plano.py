@@ -210,6 +210,12 @@ def emitir(base, f, destino, calibracion=False):
     c = Canvas(str(destino), pagesize=(w * mm, h * mm), pageCompression=1)
     c.setTitle(f["titulo"])
     for i, hoja in enumerate(pl["hojas"], 1):
+        if hoja.get("formato") == "plataforma_radier":
+            from vistas_plataforma import emitir_hoja
+
+            emitir_hoja(c, base, f, hoja, i, e)
+            c.showPage()
+            continue
         p = Papel(c, e)
         p.vineta(f, pl, hoja, f"{i} / {len(pl['hojas'])}")
         derecha = w - e["margen_mm"] - e["ancho_notas_mm"]

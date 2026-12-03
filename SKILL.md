@@ -41,6 +41,7 @@ Pregunta siempre qué maquinaria se necesitará. Propón cada equipo y su motivo
 
 - Propón disciplinas, hojas, vistas y escalas. **Control 4**. Confirma con el usuario. Lee references/estilo-planos.md y la referencia de cada disciplina participante. Estructuras y civil tienen prioridad; mecánica, piping y eléctrica son alcances conceptuales.
 - Desarrolla el predimensionamiento en la ficha: esquema resistente, acciones y combinación, capacidades, materiales, conexiones, placa y anclajes, fundaciones y deformación, según corresponda. Lee references/criterios.md. Registra fuente verificable y alcance de cada hipótesis. Datos pendientes permanecen como tales en plano y memoria. Nunca asumas suelo, zona sísmica, soporte o CRS en silencio.
+- Para una plataforma rectangular con radier, consulta el formato `plataforma_radier` en references/ficha.md. Coordina la planta con el corte y el detalle en cada disciplina. Usa la imagen de ubicación en ambas hojas cuando esté disponible.
 - Modela geometría, cotas, cortes, ejes, detalles y estudios previos. Incluye tabla de pendientes, calidades y notas aplicables. Emite PDF vectorial a escala con plano.py y memoria con memoria.py. Renderiza y revisa cada página, escala física, viñeta y legibilidad. La viñeta siempre indica «PRELIMINAR – EMITIDO PARA REVISIÓN DE INGENIERÍA – NO APTO PARA CONSTRUCCIÓN». Todo cálculo está sujeto a validación de Ingeniería.
 
 ## 5. Cierre con lámina Rev B
